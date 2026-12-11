@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Legends Ultimate</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:linear-gradient(135deg,#07152e,#10104a,#061c35);
+ color:white;font-family:Arial;text-align:center
+}
+header{
+ padding:22px 10px;
+ background:linear-gradient(90deg,#00c6ff,#0072ff,#7f00ff)
+}
+header h1{margin:0;font-size:clamp(30px,6vw,52px)}
+.panel{
+ max-width:1050px;margin:18px auto;padding:18px;
+ background:#ffffff12;border:1px solid #ffffff30;border-radius:18px
+}
+h2{color:#ffdf45}
+button,select{
+ border:0;padding:12px 17px;margin:5px;border-radius:10px;
+ font-size:15px;font-weight:bold;cursor:pointer
+}
+button{background:linear-gradient(135deg,#ffdd33,#ff8c00);color:#20142b}
+button:hover{filter:brightness(1.15);transform:scale(1.04)}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.hidden{display:none!important}
+#fieldWrap{
+ width:min(96vw,950px);margin:15px auto;border:8px solid #ae783c;
+ border-radius:12px;overflow:hidden;box-shadow:0 0 25px #000
+}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.scoreboard{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.score{background:#152c58;border:2px solid #5c8bff;border-radius:12px;padding:12px 22px;min-width:115px}
+#status{color:#ffe45d;font-size:19px;font-weight:bold;min-height:25px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.shop-item{background:#222b58;border-radius:12px;padding:13px}
+.shop-item button{width:100%}
+.mobile-controls{
+ max-width:400px;margin:15px auto;
+ display:grid;grid-template-columns:repeat(3,1fr);gap:8px
+}
+.mobile-controls button{min-height:55px;font-size:21px;touch-action:none;user-select:none}
+footer{padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚽ FOOTBALL LEGENDS ⚽</h1>
+<p>ULTIMATE FOOTBALL CHAMPIONSHIP</p>
+</header>
+
+<section class="panel" id="menu">
+<h2>🏆 FOOTBALL GAME</h2>
+<p>Choose your game mode</p>
+<div class="controls">
+<button onclick="setMode('career',this)">🏆 CAREER MODE</button>
+<button onclick="setMode('friendly',this)">⚽ FRIENDLY MATCH</button>
+</div>
+
+<h2>🎮 SELECT DIFFICULTY</h2>
+<div class="controls">
+<button onclick="setDifficulty('easy',this)">EASY</button>
+<button onclick="setDifficulty('medium',this)">MEDIUM</button>
+<button onclick="setDifficulty('hard',this)">HARD</button>
+</div>
+
+<h2>⏱️ MATCH TIME</h2>
+<select id="matchTime">
+<option value="60">1 Minute</option>
+<option value="180">3 Minutes</option>
+<option value="300" selected>5 Minutes</option>
+<option value="600">10 Minutes</option>
+</select>
+<br>
+<button onclick="startGame()" style="font-size:22px;padding:16px 40px">KICK OFF ⚽</button>
+</section>
+
+<section class="panel hidden" id="game">
+<h2>🏟️ FOOTBALL STADIUM</h2>
+<div class="scoreboard">
+<div class="score">🔵 BLUE TEAM<h2 id="blueScore">0</h2></div>
+<div class="score">⏱️ TIME<h2 id="timer">05:00</h2></div>
+<div class="score">🔴 RED TEAM<h2 id="redScore">0</h2></div>
+</div>
+
+<div id="fieldWrap">
+<canvas id="field" width="900" height="560"></canvas>
+</div>
+
+<div id="status">MATCH STARTED!</div>
+<p>PC: WASD / Arrow Keys = Move | SPACE = Shoot | E = Pass | SHIFT = Sprint</p>
+
+<div class="mobile-controls">
+<div></div><button data-key="ArrowUp">⬆️</button><div></div>
+<button data-key="ArrowLeft">⬅️</button>
+<button data-key="ArrowDown">⬇️</button>
+<button data-key="ArrowRight">➡️</button>
+<div></div><button data-key="Space">⚽ SHOOT</button>
+<button data-key="Shift">🏃</button>
+<button data-key="KeyE">PASS</button>
+</div>
+
+<div class="controls">
+<button onclick="pauseGame()">⏸️ PAUSE</button>
+<button onclick="startGame()">🔄 RESTART</button>
+<button onclick="backMenu()">🏠 MENU</button>
+</div>
+</section>
+
+<section class="panel" id="shop">
+<h2>💎 FOOTBALL UPGRADE SHOP</h2>
+<h3>🏟️ STADIUM UPGRADES</h3>
+<div class="shop-grid">
+<div class="shop-item">🏟️ Normal Stadium<button onclick="upgrade('stadium','normal')">SELECT</button></div>
+<div class="shop-item">🥇 Gold Stadium<button onclick="upgrade('stadium','gold')">SELECT</button></div>
+<div class="shop-item">💎 Diamond Stadium<button onclick="upgrade('stadium','diamond')">SELECT</button></div>
+<div class="shop-item">🔷 Blue Diamond<button onclick="upgrade('stadium','blue')">SELECT</button></div>
+</div>
+
+<h3>⚽ FOOTBALL UPGRADES</h3>
+<div class="shop-grid">
+<div class="shop-item">⚽ Normal Ball<button onclick="upgrade('ball','normal')">SELECT</button></div>
+<div class="shop-item">🥇 Gold Ball<button onclick="upgrade('ball','gold')">SELECT</button></div>
+<div class="shop-item">💎 Diamond Ball<button onclick="upgrade('ball','diamond')">SELECT</button></div>
+<div class="shop-item">🔥 Fire Ball<button onclick="upgrade('ball','fire')">SELECT</button></div>
+</div>
+
+<h3>👕 JERSEY UPGRADES</h3>
+<div class="shop-grid">
+<div class="shop-item">🔵 Blue Jersey<button onclick="upgrade('jersey','blue')">SELECT</button></div>
+<div class="shop-item">🔴 Red Jersey<button onclick="upgrade('jersey','red')">SELECT</button></div>
+<div class="shop-item">⚫ Black Jersey<button onclick="upgrade('jersey','black')">SELECT</button></div>
+<div class="shop-item">🥇 Gold Jersey<button onclick="upgrade('jersey','gold')">SELECT</button></div>
+<div class="shop-item">💎 Diamond Jersey<button onclick="upgrade('jersey','diamond')">SELECT</button></div>
+</div>
+
+<h3>👟 BOOT UPGRADES</h3>
+<div class="shop-grid">
+<div class="shop-item">Normal Boots<button onclick="upgrade('boots','normal')">SELECT</button></div>
+<div class="shop-item">⚡ Speed Boots<button onclick="upgrade('boots','speed')">SELECT</button></div>
+<div class="shop-item">🥇 Gold Boots<button onclick="upgrade('boots','gold')">SELECT</button></div>
+<div class="shop-item">💎 Diamond Boots<button onclick="upgrade('boots','diamond')">SELECT</button></div>
+</div>
+<p id="upgradeMessage">All upgrades unlocked!</p>
+</section>
+
+<footer>⚽ FOOTBALL LEGENDS ULTIMATE ⚽</footer>
+
+<script>
+const canvas=document.getElementById("field");
+const ctx=canvas.getContext("2d");
+const W=900,H=560;
+
+let mode="career",difficulty="easy";
+let stadium="normal",ballStyle="normal",jersey="blue",boots="normal";
+let blueScore=0,redScore=0,players=[],ball,keys={};
+let running=false,paused=false,remaining=300,lastTime=0;
+
+function setMode(m,b){
+ mode=m;
+ b.parentElement.querySelectorAll("button").forEach(x=>x.style.outline="");
+ b.style.outline="3px solid white";
+}
+function setDifficulty(d,b){
+ difficulty=d;
+ b.parentElement.querySelectorAll("button").forEach(x=>x.style.outline="");
+ b.style.outline="3px solid white";
+}
+function upgrade(type,value){
+ if(type==="stadium")stadium=value;
+ if(type==="ball")ballStyle=value;
+ if(type==="jersey")jersey=value;
+ if(type==="boots")boots=value;
+ document.getElementById("upgradeMessage").innerText=
+ "✅ "+type.toUpperCase()+" UPGRADED TO "+value.toUpperCase();
+ draw();
+}
+function createPlayer(x,y,team,number,keeper=false){
+ return {x,y,vx:0,vy:0,team,number,keeper,radius:keeper?17:15,speed:2.6};
+}
+function setupPlayers(){
+ players=[
+ createPlayer(175,280,"blue",10),
+ createPlayer(290,125,"blue",7),
+ createPlayer(290,435,"blue",11),
+ createPlayer(380,280,"blue",9),
+ createPlayer(55,280,"blue",1,true),
+ createPlayer(725,280,"red",10),
+ createPlayer(610,125,"red",7),
+ createPlayer(610,435,"red",11),
+ createPlayer(520,280,"red",9),
+ createPlayer(845,280,"red",1,true)
+ ];
+}
+function resetBall(){ball={x:450,y:280,vx:0,vy:0,radius:10};}
+
+function startGame(){
+ document.getElementById("menu").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ blueScore=0;redScore=0;
+ remaining=Number(document.getElementById("matchTime").value);
+ setupPlayers();resetBall();
+ paused=false;running=true;
+ updateScore();
+ document.getElementById("status").innerText="⚽ KICK OFF!";
+ lastTime=performance.now();
+ draw();
+ requestAnimationFrame(loop);
+}
+function updateScore(){
+ document.getElementById("blueScore").innerText=blueScore;
+ document.getElementById("redScore").innerText=redScore;
+ let m=Math.floor(remaining/60),s=Math.floor(remaining%60);
+ document.getElementById("timer").innerText=
+ String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function loop(time){
+ if(!running||paused)return;
+ let dt=Math.min((time-lastTime)/16.67,2);
+ lastTime=time;
+ remaining-=dt/60;
+ if(remaining<=0){remaining=0;finishMatch();return;}
+ update(dt);draw();updateScore();
+ requestAnimationFrame(loop);
+}
+function update(dt){
+ const user=players[0];
+ let dx=0,dy=0;
+ if(keys.ArrowLeft||keys.KeyA)dx--;
+ if(keys.ArrowRight||keys.KeyD)dx++;
+ if(keys.ArrowUp||keys.KeyW)dy--;
+ if(keys.ArrowDown||keys.KeyS)dy++;
+ let len=Math.hypot(dx,dy);
+ if(len>0){dx/=len;dy/=len;}
+ let speed=user.speed*(keys.Shift?1.65:1);
+ user.vx=dx*speed;user.vy=dy*speed;
+
+ players.forEach((p,i)=>{
+  if(i!==0)moveAI(p,i,dt);
+  p.x+=p.vx*dt;p.y+=p.vy*dt;
+  p.x=Math.max(30,Math.min(870,p.x));
+  p.y=Math.max(30,Math.min(530,p.y));
+  let bx=ball.x-p.x,by=ball.y-p.y;
+  let d=Math.hypot(bx,by);
+  if(d<p.radius+ball.radius){
+   if(d===0)d=1;
+   let nx=bx/d,ny=by/d;
+   ball.x=p.x+nx*(p.radius+ball.radius+1);
+   ball.y=p.y+ny*(p.radius+ball.radius+1);
+   let power=i===0?(keys.Space?8:2.3):3.1;
+   ball.vx+=nx*power+p.vx*.35;
+   ball.vy+=ny*power+p.vy*.35;
+   if(i===0&&keys.KeyE){ball.vx=nx*5;ball.vy=ny*5;}
+  }
+ });
+
+ ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+ ball.vx*=Math.pow(.987,dt);ball.vy*=Math.pow(.987,dt);
+
+ if(ball.y<20){ball.y=20;ball.vy=Math.abs(ball.vy)*.8;}
+ if(ball.y>540){ball.y=540;ball.vy=-Math.abs(ball.vy)*.8;}
+
+ if(ball.x<0){
+  if(ball.y>205&&ball.y<355){redScore++;goal("🔴 RED TEAM SCORES!");return;}
+  ball.x=10;ball.vx=Math.abs(ball.vx)*.8;
+ }
+ if(ball.x>900){
+  if(ball.y>205&&ball.y<355){blueScore++;goal("🔵 BLUE TEAM SCORES!");return;}
+  ball.x=890;ball.vx=-Math.abs(ball.vx)*.8;
+ }
+}
+function moveAI(p,i,dt){
+ let tx=p.team==="red"?ball.x+70:ball.x-70;
+ let ty=i%5===1?130:i%5===2?430:ball.y;
+ if(p.keeper){tx=p.team==="red"?850:50;ty=Math.max(220,Math.min(340,ball.y));}
+ tx=Math.max(35,Math.min(865,tx));
+ let dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;
+ let speed=p.speed*(difficulty==="hard"?1.35:difficulty==="medium"?1.1:.8);
+ p.vx=dx/d*speed;p.vy=dy/d*speed;
+}
+function goal(text){
+ document.getElementById("status").innerText="⚽ GOAL! "+text;
+ updateScore();
+ setTimeout(()=>{
+  if(!running||paused)return;
+  players.forEach((p,i)=>{
+   p.x=i<5?150+i*55:750-(i-5)*55;
+   p.y=i%5===0?280:i%2===0?420:140;
+   p.vx=0;p.vy=0;
+  });
+  resetBall();draw();
+ },700);
+}
+function drawPitch(){
+ let colors={
+ normal:["#218b43","#176f34"],
+ gold:["#b69a29","#88701a"],
+ diamond:["#21b6a0","#128a9b"],
+ blue:["#087fc7","#065b99"]
+ };
+ let c=colors[stadium]||colors.normal;
+ ctx.fillStyle=c[0];ctx.fillRect(0,0,W,H);
+ for(let i=0;i<10;i++){
+  if(i%2===0){ctx.fillStyle=c[1];ctx.fillRect(i*90,0,90,H);}
+ }
+ ctx.strokeStyle="white";ctx.lineWidth=4;
+ ctx.strokeRect(20,20,860,520);
+ ctx.beginPath();ctx.moveTo(450,20);ctx.lineTo(450,540);ctx.stroke();
+ ctx.beginPath();ctx.arc(450,280,75,0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(20,165,125,230);
+ ctx.strokeRect(755,165,125,230);
+ ctx.strokeRect(20,220,55,120);
+ ctx.strokeRect(825,220,55,120);
+ ctx.fillStyle="#eee";
+ ctx.fillRect(0,205,20,150);
+ ctx.fillRect(880,205,20,150);
+}
+function drawPlayer(p,i){
+ ctx.beginPath();ctx.arc(p.x,p.y,p.radius+4,0,Math.PI*2);
+ ctx.fillStyle="#0006";ctx.fill();
+ let colors={blue:"#087bff",red:"#f12b38",black:"#24242d",gold:"#e9ad17",diamond:"#b18bff"};
+ let color=i===0?(colors[jersey]||colors.blue):
+ p.keeper?"#f0c52b":p.team==="blue"?"#168cff":"#ff3030";
+ ctx.beginPath();ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+ ctx.fillStyle=color;ctx.fill();
+ ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="white";ctx.font="bold 12px Arial";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(p.number,p.x,p.y);
+}
+function drawBall(){
+ ctx.save();
+ ctx.shadowColor="#000";ctx.shadowBlur=7;
+ let color=ballStyle==="gold"?"#f8bd22":
+ ballStyle==="diamond"?"#82eaff":
+ ballStyle==="fire"?"#ff4826":"#fff";
+ ctx.beginPath();ctx.arc(ball.x,ball.y,ball.radius,0,Math.PI*2);
+ ctx.fillStyle=color;ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle="#222";ctx.stroke();
+ ctx.beginPath();
+ ctx.moveTo(ball.x-5,ball.y-5);ctx.lineTo(ball.x+5,ball.y+5);
+ ctx.moveTo(ball.x+5,ball.y-5);ctx.lineTo(ball.x-5,ball.y+5);
+ ctx.stroke();
+ ctx.restore();
+}
+function draw(){
+ drawPitch();
+ players.forEach((p,i)=>drawPlayer(p,i));
+ drawBall();
+ ctx.beginPath();ctx.arc(players[0].x,players[0].y,22,0,Math.PI*2);
+ ctx.strokeStyle="#ffe64d";ctx.lineWidth=2;ctx.stroke();
+}
+function finishMatch(){
+ running=false;
+ let result=blueScore>redScore?"🔵 BLUE TEAM WINS!":
+ redScore>blueScore?"🔴 RED TEAM WINS!":"🤝 MATCH DRAW!";
+ document.getElementById("status").innerText="🏆 FULL TIME! "+result;
+ updateScore();
+}
+function pauseGame(){
+ if(!running)return;
+ paused=!paused;
+ if(paused){
+  document.getElementById("status").innerText="⏸️ MATCH PAUSED";
+ }else{
+  document.getElementById("status").innerText="▶️ MATCH RESUMED";
+  lastTime=performance.now();
+  requestAnimationFrame(loop);
+ }
+}
+function backMenu(){
+ running=false;paused=false;
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("menu").classList.remove("hidden");
+}
+window.addEventListener("keydown",e=>{
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
+ keys[e.code]=true;
+});
+window.addEventListener("keyup",e=>keys[e.code]=false);
+document.querySelectorAll("[data-key]").forEach(btn=>{
+ let k=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  btn.addEventListener(event,()=>keys[k]=false);
+ });
+});
+</script>
+</body>
+</html>
